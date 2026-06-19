@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Situs Profil Resmi Desa Sidomulyo</title>
+    <!-- Tailwind CSS v3 via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Alpine.js (Must defer) -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gov-green': '#006A4E',
+                        'gov-green-hover': '#00533D',
+                        'gov-green-light': '#EBF7F3',
+                        'ivory': '#FDFBF7',
+                        'bg-alt': '#F4F8F6',
+                        'txt-dark': '#1A1A1A',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #006A4E;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-ivory text-txt-dark font-sans" x-data="appState" x-effect="setTimeout(() => { if(window.lucide){lucide.createIcons();} }, 80)">
+
+    <!-- NAVBAR AND TOP ANNOUNCEMENT -->
+    <header class="w-full flex flex-col z-40 relative">
+        <div class="w-full bg-[#00533D] text-ivory/90 text-xs py-2 px-4 md:px-8 flex flex-col md:flex-row justify-between items-center gap-2 border-b border-white/5">
+            <div class="flex items-center gap-2 font-medium">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-ivory/80 shrink-0"></i>
+                <span>Kecamatan Belitang, Kabupaten OKU Timur, Sumatera Selatan</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[11px] opacity-95">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-ivory/80 shrink-0"></i>
+                <span>Pelayanan: Senin - Jumat (08.00 - 15.00 WIB)</span>
+            </div>
+        </div>
+
+        <nav class="w-full transition-all duration-300" :class="isScrolled ? 'sticky top-0 bg-gov-green shadow-xl py-3 border-b border-white/10' : 'bg-gov-green py-5'">
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 flex justify-between items-center">
+                <button @click="activeTab = 'beranda'; window.scrollTo({top:0, behavior:'smooth'})" class="flex items-center gap-4 text-left group">
+                    <div class="w-12 h-12 rounded-full bg-ivory text-gov-green flex items-center justify-center font-bold text-lg border-2 border-emerald-400 shrink-0 shadow">SM</div>
+                    <div class="flex flex-col">
+                        <span class="font-serif text-lg md:text-xl font-bold leading-tight text-ivory">Desa Sidomulyo</span>
+                        <span class="font-sans text-[10px] font-light text-ivory/85 tracking-widest uppercase">Maju & Sejahtera</span>
+                    </div>
+                </button>
+
+                <div class="hidden lg:flex items-center gap-2">
+                    <template x-for="link in navLinks">
+                        <button @click="activeTab = link.id; window.scrollTo({top:0, behavior:'smooth'})" 
+                                class="px-5 py-2.5 rounded-full font-medium text-[15px] transition-all"
+                                :class="activeTab === link.id ? 'bg-ivory text-gov-green shadow font-bold' : 'text-ivory/85 hover:text-ivory hover:bg-white/10'"
+                                x-text="link.label"></button>
+                    </template>
+                </div>
+
+                <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="lg:hidden p-2 rounded-lg text-ivory bg-white/10 hover:bg-white/20">
+                    <i :data-lucide="isMobileMenuOpen ? 'x' : 'menu'" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </nav>
+
+        <div x-show="isMobileMenuOpen" class="lg:hidden w-full bg-gov-green border-t border-white/5 shadow-2xl absolute top-[100%] left-0 z-50" x-transition>
+            <div class="px-4 py-4 space-y-2">
+                <template x-for="link in navLinks">
+                    <button @click="activeTab = link.id; isMobileMenuOpen = false; window.scrollTo({top:0, behavior:'smooth'})" 
+                            class="w-full text-left px-5 py-3 rounded-xl font-medium text-sm block"
+                            :class="activeTab === link.id ? 'bg-ivory text-gov-green font-bold' : 'text-ivory/80 hover:text-ivory hover:bg-white/10'"
+                            x-text="link.label"></button>
+                </template>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT WRAPPER -->
+    <main class="w-full">
+
+        <!-- 1. BERANDA TAB -->
+        <div x-show="activeTab === 'beranda'">
+            <!-- HERO SLIDER -->
+            <div class="relative w-full aspect-[21/9] min-h-[350px] bg-slate-900 overflow-hidden flex items-center justify-center">
+                <template x-for="(slide, index) in BANNER_ITEMS" :key="slide.id">
+                    <div x-show="heroIndex === index" class="absolute inset-0 transition-opacity duration-1000" x-transition:enter="transition ease-out duration-1000" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/20 z-10"></div>
+                        <img :src="slide.imageUrl" :alt="slide.title" class="w-full h-full object-cover" referrerPolicy="no-referrer">
+                        <div class="absolute inset-0 z-20 flex items-end pb-12 sm:pb-20 px-4 md:px-12 max-w-[1440px] mx-auto">
+                            <div class="max-w-2xl text-left space-y-4 text-white">
+                                <span class="bg-amber-400 text-gov-green text-xs font-bold px-3 py-1.5 rounded-full font-mono uppercase tracking-wider" x-text="slide.category"></span>
+                                <h2 class="text-2xl sm:text-4xl font-serif font-black leading-tight" x-text="slide.title"></h2>
+                                <p class="text-xs sm:text-sm text-ivory/80 font-light line-clamp-2" x-text="slide.description"></p>
+                                <button @click="selectedBanner = slide" class="inline-flex items-center gap-2 bg-gov-green text-ivory hover:bg-gov-green-hover text-xs font-semibold px-5 py-2.5 rounded-lg shadow-lg">
+                                    <span>Baca Selengkapnya</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <button @click="prevSlide()" class="absolute left-4 z-30 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+                <button @click="nextSlide()" class="absolute right-4 z-30 p-2 rounded-full bg-black/40 text-white hover:bg-black/60"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+                <div class="absolute bottom-4 inset-x-0 z-35 flex justify-center gap-2">
+                    <template x-for="(slide, idx) in BANNER_ITEMS">
+                        <button @click="goToSlide(idx)" class="w-2.5 h-2.5 rounded-full" :class="heroIndex === idx ? 'bg-white' : 'bg-white/40'"></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- STATS RIBBON INDICATORS -->
+            <div class="relative z-30 max-w-[1440px] mx-auto px-4 sm:px-8 -mt-10 sm:-mt-12">
+                <div class="w-full bg-[#00533D] rounded-2xl shadow-xl py-6 px-4 md:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-4 lg:divide-x lg:divide-white/10">
+                    <template x-for="(item, index) in STAT_ITEMS" :key="index">
+                        <div @click="selectedStat = item" class="flex items-center gap-4 px-4 py-2 cursor-pointer group rounded-xl hover:bg-white/5 transition-all">
+                            <div class="w-12 h-12 rounded-xl bg-white/10 group-hover:bg-gov-green flex items-center justify-center shrink-0">
+                                <template x-if="item.icon === 'Users'"><i data-lucide="users" class="w-6 h-6 text-ivory"></i></template>
+                                <template x-if="item.icon === 'Home'"><i data-lucide="home" class="w-6 h-6 text-ivory"></i></template>
+                                <template x-if="item.icon === 'MapPin'"><i data-lucide="map-pin" class="w-6 h-6 text-ivory"></i></template>
+                                <template x-if="item.icon === 'Sprout'"><i data-lucide="sprout" class="w-6 h-6 text-ivory"></i></template>
+                            </div>
+                            <div class="flex flex-col text-left">
+                                <span class="text-white/70 text-xs font-mono tracking-wide uppercase" x-text="item.label"></span>
+                                <div class="flex items-baseline gap-1.5 pt-0.5">
+                                    <span class="text-2xl font-serif font-bold text-ivory" x-text="item.value"></span>
+                                    <span class="text-ivory/80 text-xs font-medium" x-text="item.unit"></span>
+                                    <i data-lucide="info" class="w-3.5 h-3.5 text-ivory/30 group-hover:text-ivory/80 ml-2"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <!-- KEPALA DESA SAMBUTAN -->
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 py-16 text-left">
+                <div class="bg-white rounded-3xl p-6 md:p-12 border border-gov-green/5 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-4 flex justify-center">
+                        <div class="w-56 h-72 md:w-64 md:h-80 rounded-2xl overflow-hidden border-4 border-gov-green shadow-xl relative">
+                            <img src="https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?auto=format&fit=crop&q=80&w=600" alt="Bapak Ahmad Fauzi, S.Sos" class="w-full h-full object-cover" referrerPolicy="no-referrer">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-8 space-y-4">
+                        <span class="font-mono text-xs text-gov-green font-bold tracking-widest uppercase">Sambutan Hangat</span>
+                        <h3 class="font-serif text-2xl md:text-3xl font-extrabold text-gov-green">Kerja Keras Bersama untuk Sidomulyo</h3>
+                        <p class="text-xs md:text-sm text-txt-dark/85 leading-relaxed font-sans">
+                            Sebagai Kepala Desa, saya menyambut hangat kehadiran Anda di website profil resmi kami. Portal ini dibangun sebagai wujud transparansi, akuntabilitas, serta inovasi pelayanan digital demi memudahkan akses data dan potensi ekonomi bagi seluruh warga masyarakat Desa Sidomulyo dan publik luas.
+                        </p>
+                        <p class="text-xs md:text-sm text-txt-dark/80 italic font-sans" style="text-justify: inter-word;">
+                            "Melalui modernisasi lumbung pangan dan digitalisasi lapak UMKM kampung, mari kita rekatkan keragaman budaya demi terwujudnya sengkuyung pembangunan desa yang berkeadilan."
+                        </p>
+                        <div class="pt-2 border-t border-gray-100 flex items-center justify-between">
+                            <div>
+                                <span class="block font-serif text-sm font-extrabold text-gov-green">Ahmad Fauzi, S.Sos</span>
+                                <span class="block text-[11px] font-mono font-semibold text-txt-dark/55 uppercase">Kepala Desa Sidomulyo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEWS BANNER PREVIEW -->
+            <div class="bg-bg-alt/40 py-16 text-left border-t border-gov-green/5">
+                <div class="max-w-[1440px] mx-auto px-4 md:px-8 space-y-10">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-xs font-bold text-gov-green uppercase tracking-widest font-mono">Informasi Terkini</span>
+                            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-txt-dark">Kabar Berita Desa</h2>
+                        </div>
+                        <button @click="activeTab = 'berita'; window.scrollTo({top:0, behavior:'smooth'})" class="text-gov-green hover:text-gov-green-hover text-sm font-bold flex items-center gap-1.5 shrink-0">
+                            <span>Semua Berita</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <template x-for="news in NEWS_ITEMS.slice(0, 3)" :key="news.id">
+                            <div class="bg-white rounded-2xl overflow-hidden border border-gov-green/5 shadow-2xs hover:shadow-md transition-shadow group flex flex-col justify-between">
+                                <div>
+                                    <div class="relative aspect-video w-full overflow-hidden bg-slate-100">
+                                        <img :src="news.imageUrl" :alt="news.title" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" referrerPolicy="no-referrer">
+                                    </div>
+                                    <div class="p-5 space-y-3">
+                                        <div class="flex items-center gap-2.5">
+                                            <span class="bg-gov-green-light text-gov-green font-mono font-medium text-[10px] px-2.5 py-1 rounded-sm uppercase tracking-wide" x-text="news.category"></span>
+                                            <span class="text-[11px] font-mono text-txt-dark/45" x-text="news.date"></span>
+                                        </div>
+                                        <h3 class="font-serif font-black text-sm text-txt-dark hover:text-gov-green transition-colors leading-snug line-clamp-2 cursor-pointer" @click="selectedNews = news" x-text="news.title"></h3>
+                                        <p class="text-xs text-txt-dark/65 font-sans leading-relaxed line-clamp-2" x-text="news.description"></p>
+                                    </div>
+                                </div>
+                                <div class="px-5 pb-5 pt-2 border-t border-gray-50 flex items-center justify-between">
+                                    <span class="text-[10px] text-txt-dark/50" x-text="news.author.split('(')[0]"></span>
+                                    <button @click="selectedNews = news" class="text-xs text-gov-green group-hover:text-amber-500 transition-colors font-bold flex items-center gap-1">
+                                        <span>Detil</span>
+                                        <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MARKETPLACE PREVIEW -->
+            <div class="py-16 text-left border-t border-gov-green/5">
+                <div class="max-w-[1440px] mx-auto px-4 md:px-8 space-y-10">
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span class="text-xs font-bold text-gov-green uppercase tracking-widest font-mono">BUMDes & Ekonomi UMKM</span>
+                            <h2 class="text-2xl sm:text-3xl font-serif font-bold text-txt-dark">Lapak Kampung Sidomulyo</h2>
+                        </div>
+                        <button @click="activeTab = 'lapak'; window.scrollTo({top:0, behavior:'smooth'})" class="text-gov-green hover:text-gov-green-hover text-sm font-bold flex items-center gap-1.5 shrink-0">
+                            <span>Kunjungi Lapak</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <template x-for="prod in PRODUCTS_ITEMS" :key="prod.id">
+                            <div class="bg-white rounded-2xl overflow-hidden border border-gov-green/5 shadow-2xs hover:shadow-md transition-shadow group flex flex-col justify-between">
+                                <div>
+                                    <div class="relative aspect-square w-full overflow-hidden bg-slate-50">
+                                        <img :src="prod.imageUrl" :alt="prod.name" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" referrerPolicy="no-referrer">
+                                    </div>
+                                    <div class="p-5 space-y-3">
+                                        <div class="flex justify-between items-center">
+                                            <span class="bg-amber-100 text-amber-800 font-mono text-[10px] px-2.5 py-1 rounded-sm uppercase tracking-wide" x-text="prod.category"></span>
+                                            <div class="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
+                                                <i data-lucide="star" class="w-3 h-3 fill-amber-500"></i>
+                                                <span x-text="prod.rating"></span>
+                                            </div>
+                                        </div>
+                                        <h3 class="font-serif font-black text-sm text-txt-dark group-hover:text-gov-green transition-colors leading-snug line-clamp-2 cursor-pointer" @click="selectedProduct = prod" x-text="prod.name"></h3>
+                                        <div class="flex items-center gap-2 pt-1">
+                                            <span class="text-gov-green font-mono font-bold text-base" x-text="prod.price"></span>
+                                            <template x-if="prod.originalPrice">
+                                                <span class="text-xs text-txt-dark/40 font-mono line-through" x-text="prod.originalPrice"></span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="px-5 pb-5 pt-2 border-t border-gray-50 flex flex-col gap-2">
+                                    <div class="flex items-center gap-1 text-[11px] text-txt-dark/65 truncate">
+                                        <i data-lucide="building" class="w-3.5 h-3.5 text-gov-green/60"></i>
+                                        <span x-text="prod.seller"></span>
+                                    </div>
+                                    <button @click="selectedProduct = prod" class="w-full mt-2 py-2 bg-gov-green hover:bg-gov-green-hover text-white text-xs font-semibold rounded-lg text-center font-serif">Beli Sekarang</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. BERITA TAB -->
+        <div x-show="activeTab === 'berita'" class="bg-bg-alt/30 py-12 text-left">
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 space-y-8">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-txt-dark/50 font-mono mb-2">
+                        <span>Beranda</span> <span>&gt;</span> <span class="text-amber-500 font-semibold">Berita Desa</span>
+                    </div>
+                    <h1 class="text-3xl md:text-5xl font-serif font-black text-gov-green">Kabar & Berita Desa</h1>
+                    <p class="text-xs md:text-sm text-txt-dark/65 max-w-xl font-light">Informasi dan liputan resmi seputar kegiatan pemerintahan, pembangunan ketahanan pertanian, dan kemasyarakatan Desa Sidomulyo.</p>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-8 flex flex-wrap gap-2">
+                        <template x-for="cat in ['Semua', 'Pertanian', 'Pemerintahan', 'UMKM', 'Infrastruktur', 'Kesehatan', 'Lingkungan']">
+                            <button @click="newsCategory = cat" class="px-4 py-2 rounded-full font-serif font-bold text-xs border transition-all" :class="newsCategory === cat ? 'bg-gov-green text-ivory border-gov-green' : 'bg-white text-gov-green border-gov-green/20 hover:bg-gov-green-light'" x-text="cat"></button>
+                        </template>
+                    </div>
+                    <div class="md:col-span-4 relative">
+                        <input type="text" x-model="newsSearch" placeholder="Cari berita..." class="w-full pl-10 pr-4 py-2 border border-gov-green/10 rounded-xl bg-white text-xs focus:outline-none focus:ring-2 focus:ring-gov-green">
+                        <i data-lucide="search" class="w-4 h-4 text-txt-dark/40 absolute left-3 top-[11px]"></i>
+                    </div>
+                </div>
+
+                <!-- News Grid Map -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <template x-for="news in filteredNews" :key="news.id">
+                        <div class="bg-white rounded-2xl overflow-hidden border border-gov-green/5 shadow-2xs hover:shadow-md transition-shadow group flex flex-col justify-between">
+                            <div>
+                                <div class="relative aspect-video w-full overflow-hidden bg-slate-100">
+                                    <img :src="news.imageUrl" :alt="news.title" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" referrerPolicy="no-referrer">
+                                </div>
+                                <div class="p-5 space-y-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="bg-gov-green-light text-gov-green font-mono font-medium text-[10px] px-2.5 py-1 rounded-sm uppercase tracking-wide" x-text="news.category"></span>
+                                        <span class="text-[11px] font-mono text-txt-dark/45" x-text="news.date"></span>
+                                    </div>
+                                    <h3 class="font-serif font-black text-sm text-txt-dark hover:text-gov-green transition-colors leading-snug line-clamp-2 cursor-pointer" @click="selectedNews = news" x-text="news.title"></h3>
+                                    <p class="text-xs text-txt-dark/65 font-sans leading-relaxed line-clamp-2" x-text="news.description"></p>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5 pt-2 border-t border-gray-50 flex items-center justify-between">
+                                <span class="text-[10px] text-txt-dark/50" x-text="news.author.split('(')[0]"></span>
+                                <button @click="selectedNews = news" class="text-xs text-gov-green group-hover:text-amber-500 transition-colors font-bold flex items-center gap-1">
+                                    <span>Baca Detil</span>
+                                    <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. MONOGRAFI TAB -->
+        <div x-show="activeTab === 'monografi'" class="bg-bg-alt/30 pb-24 text-left">
+            <div class="bg-gov-green text-ivory pt-12 pb-24 px-4 md:px-8 relative overflow-hidden text-center md:text-left">
+                <div class="absolute inset-0 opacity-10 pointer-events-none bg-[radial-gradient(#FFF_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="max-w-[1440px] mx-auto space-y-4">
+                    <div class="flex items-center justify-center md:justify-start gap-2 text-xs text-ivory/70 font-mono">
+                        <span>Beranda</span> <span>&gt;</span> <span class="text-amber-400 font-semibold">Monografi Desa</span>
+                    </div>
+                    <h1 class="font-serif text-3xl md:text-5xl font-extrabold text-white">Data Monografi Desa</h1>
+                    <p class="text-sm text-ivory/80 max-w-xl font-light">Analisis perkembangan kependudukan, kesejahteraan sosial, ekonomi, serta pemetaan aset infrastruktur Desa Sidomulyo.</p>
+                </div>
+            </div>
+
+            <!-- Overlapping badges -->
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 -mt-9 relative z-20">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                    <div class="bg-[#00533D] text-white rounded-2xl p-5 border border-white/5 shadow-md flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5 text-amber-300"></i></div>
+                        <div><span class="block text-[10px] font-mono tracking-widest text-white/70 uppercase">Total Penduduk</span><span class="block font-serif text-xl md:text-2xl font-bold">2.847 Jiwa</span></div>
+                    </div>
+                    <div class="bg-[#005F46] text-white rounded-2xl p-5 border border-white/5 shadow-md flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="home" class="w-5 h-5 text-amber-300"></i></div>
+                        <div><span class="block text-[10px] font-mono tracking-widest text-white/70 uppercase">Kepala Keluarga</span><span class="block font-serif text-xl md:text-2xl font-bold">763 KK</span></div>
+                    </div>
+                    <div class="bg-[#006E51] text-white rounded-2xl p-5 border border-white/5 shadow-md flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="map-pin" class="w-5 h-5 text-amber-300"></i></div>
+                        <div><span class="block text-[10px] font-mono tracking-widest text-white/70 uppercase">Luas Wilayah</span><span class="block font-serif text-xl md:text-2xl font-bold">4,28 km²</span></div>
+                    </div>
+                    <div class="bg-[#007C5C] text-white rounded-2xl p-5 border border-white/5 shadow-md flex items-center gap-4">
+                        <div class="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center"><i data-lucide="heart" class="w-5 h-5 text-amber-300"></i></div>
+                        <div><span class="block text-[10px] font-mono tracking-widest text-white/70 uppercase">Tenaga Medis</span><span class="block font-serif text-xl md:text-2xl font-bold">8 Orang</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab selector -->
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 mt-12 mb-8">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button @click="monografiTab = 'kependudukan'" class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-serif font-bold text-xs tracking-wide border" :class="monografiTab === 'kependudukan' ? 'bg-gov-green text-ivory border-gov-green' : 'bg-white text-gov-green border-gov-green/20 hover:bg-gov-green-light'"><i data-lucide="users" class="w-4 h-4"></i><span>Kependudukan</span></button>
+                    <button @click="monografiTab = 'sosial-ekonomi'" class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-serif font-bold text-xs tracking-wide border" :class="monografiTab === 'sosial-ekonomi' ? 'bg-gov-green text-ivory border-gov-green' : 'bg-white text-gov-green border-gov-green/20 hover:bg-gov-green-light'"><i data-lucide="briefcase" class="w-4 h-4"></i><span>Sosial Ekonomi</span></button>
+                    <button @click="monografiTab = 'sarana-prasarana'" class="inline-flex items-center gap-2 px-6 py-3 rounded-full font-serif font-bold text-xs tracking-wide border" :class="monografiTab === 'sarana-prasarana' ? 'bg-gov-green text-ivory border-gov-green' : 'bg-white text-gov-green border-gov-green/20 hover:bg-gov-green-light'"><i data-lucide="layers" class="w-4 h-4"></i><span>Sarana Prasarana</span></button>
+                </div>
+            </div>
+
+            <!-- Tab content cards -->
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8">
+                
+                <!-- 3.1 Kependudukan Subtab -->
+                <div x-show="monografiTab === 'kependudukan'" class="space-y-8 animate-fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Distribusi Jenis Kelamin</h3>
+                            <div class="h-48 w-full relative"><canvas id="chartGender"></canvas></div>
+                            <div class="flex items-center justify-center gap-6 font-mono text-xs pt-4">
+                                <span class="flex items-center gap-1.5 font-bold text-[#006A4E]"><span class="w-2.5 h-2.5 bg-[#006A4E]"></span>Laki-laki (50%)</span>
+                                <span class="flex items-center gap-1.5 font-bold text-[#05B874]"><span class="w-2.5 h-2.5 bg-[#05B874]"></span>Perempuan (50%)</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Distribusi Berdasarkan Agama</h3>
+                            <div class="h-48 w-full relative"><canvas id="chartReligion"></canvas></div>
+                            <div class="flex flex-wrap items-center justify-center gap-4 font-mono text-[10px] pt-4 text-txt-dark/70">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2" style="background:#006A4E"></span>Islam (95%)</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2" style="background:#05B874"></span>Kristen (3.4%)</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2" style="background:#E5A93C"></span>Katholik (1.3%)</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2" style="background:#3C82E5"></span>Hindu (0.4%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-6">
+                        <h3 class="font-serif text-lg font-bold text-gov-green">Distribusi Kelompok Usia</h3>
+                        <div class="h-56 w-full relative"><canvas id="chartAge"></canvas></div>
+                        <div class="flex flex-wrap items-center justify-center gap-4 font-mono text-[10px] pt-2 text-txt-dark/70 border-t border-gray-50">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#00533D]"></span>0-14 thn (21.5%)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#05B874]"></span>15-29 thn (26.1%)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#E5A93C]"></span>30-44 thn (24.2%)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#3C82E5]"></span>45-59 thn (18.0%)</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 bg-[#E54F3C]"></span>60+ thn (10.2%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3.2 Sosial Ekonomi Subtab -->
+                <div x-show="monografiTab === 'sosial-ekonomi'" class="space-y-8 animate-fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Distribusi Pekerjaan Utama</h3>
+                            <div class="h-48 w-full relative"><canvas id="chartJob"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Distribusi Pendidikan Akhir</h3>
+                            <div class="h-48 w-full relative"><canvas id="chartEducation"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                        <h3 class="font-serif text-lg font-bold text-gov-green">Persebaran Kependudukan di Wilayah Dusun</h3>
+                        <div class="h-72 w-full relative"><canvas id="chartDusun"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- 3.3 Sarana Prasarana Subtab -->
+                <div x-show="monografiTab === 'sarana-prasarana'" class="space-y-8 animate-fade-in">
+                    <!-- Lands information -->
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-6">
+                        <h3 class="font-serif text-lg font-bold text-gov-green">Geografis & Tata Guna Lahan</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                            <div class="bg-bg-alt/80 rounded-2xl p-5 border border-gov-green/5 flex items-center gap-4">
+                                <span class="text-3xl">🗺️</span>
+                                <div><span class="block text-[9px] font-mono text-txt-dark/50">Total Administratif</span><span class="block font-serif text-lg font-black text-gov-green">4,28 km²</span></div>
+                            </div>
+                            <div class="bg-bg-alt/80 rounded-2xl p-5 border border-gov-green/5 flex items-center gap-4">
+                                <span class="text-3xl">🌾</span>
+                                <div><span class="block text-[9px] font-mono text-txt-dark/50">Lahan Pertanian</span><span class="block font-serif text-lg font-black text-gov-green">312 ha</span></div>
+                            </div>
+                            <div class="bg-bg-alt/80 rounded-2xl p-5 border border-gov-green/5 flex items-center gap-4">
+                                <span class="text-3xl">🏡</span>
+                                <div><span class="block text-[9px] font-mono text-txt-dark/50">Kawasan Pemukiman</span><span class="block font-serif text-lg font-black text-gov-green">86 ha</span></div>
+                            </div>
+                            <div class="bg-bg-alt/80 rounded-2xl p-5 border border-gov-green/5 flex items-center gap-4">
+                                <span class="text-3xl">🌳</span>
+                                <div><span class="block text-[9px] font-mono text-txt-dark/50">Hutan & Hijau</span><span class="block font-serif text-lg font-black text-gov-green">30 ha</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Facilities grids mapping -->
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                        <h3 class="font-serif text-lg font-bold text-gov-green">Gedung, Jalan & Layanan Sipil</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                            <template x-for="item in [{name:'TK / PAUD',count:3},{name:'SD / MI',count:2},{name:'SMP / MTs',count:1},{name:'Masjid / Mushola',count:12},{name:'Posyandu',count:5},{name:'Polindes',count:1},{name:'Kantor Desa',count:1},{name:'Balai Pertemuan',count:1},{name:'Lapangan Sawah',count:2},{name:'Semenisasi (km)',count:18}]">
+                                <div class="bg-bg-alt/40 border border-gov-green/5 rounded-2xl p-4 text-center">
+                                    <span class="block text-2xl font-mono font-black text-gov-green" x-text="item.count"></span>
+                                    <span class="block text-[11px] font-medium text-txt-dark/80" x-text="item.name"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Comparing Charts -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Prasarana Pendidikan</h3>
+                            <div class="h-48 w-full relative"><canvas id="chartEdFac"></canvas></div>
+                        </div>
+                        <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Sarana Kesehatan</h3>
+                            <div class="h-48 w-full relative"><canvas id="chartHeFac"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 4. TENTANG TAB -->
+        <div x-show="activeTab === 'tentang'" class="bg-bg-alt/30 pb-20 text-left">
+            <div class="relative bg-cover bg-center min-h-[300px] flex items-center justify-center text-center px-4 py-16" style="background-image: linear-gradient(rgba(0, 83, 61, 0.88), rgba(0, 53, 39, 0.94)), url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=1600')">
+                <div class="max-w-[1440px] mx-auto w-full relative z-10 space-y-2">
+                    <div class="flex items-center justify-center gap-2 text-xs text-ivory/70 font-mono">
+                        <span>Beranda</span> <span>&gt;</span> <span class="text-amber-400 font-semibold">Tentang Desa</span>
+                    </div>
+                    <h1 class="font-serif text-3xl md:text-5xl font-black text-white">Tentang Desa Sidomulyo</h1>
+                    <p class="text-xs md:text-sm text-ivory/80 max-w-xl mx-auto font-light">Mengenal lebih dalam sejarah, kepemimpinan, jajaran struktural aparat, serta batas administratif desa kami.</p>
+                </div>
+            </div>
+
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <!-- Sejarah & Visi Misi -->
+                <div class="lg:col-span-8 space-y-8">
+                    <!-- Sejarah block -->
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-4">
+                        <span class="text-xs font-bold text-gov-green uppercase tracking-wide font-mono">Asal Usul & Histori</span>
+                        <h2 class="font-serif text-xl sm:text-2xl font-black text-gov-green">Sejarah Berdirinya Desa</h2>
+                        <p class="text-xs sm:text-sm text-txt-dark/80 leading-relaxed font-sans" x-text="VILLAGE_HISTORY"></p>
+                    </div>
+
+                    <!-- Visi Misi block -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-[#00533D] text-white p-6 md:p-8 rounded-3xl shadow-sm border border-white/5 space-y-3">
+                            <span class="font-mono text-xs text-amber-300 font-bold tracking-widest uppercase">Pintu Utama</span>
+                            <h3 class="font-serif text-lg font-black text-white">Visi</h3>
+                            <p class="text-xs text-ivory/85 leading-relaxed font-sans">
+                                "Membentuk perekonomian ketahanan pangan agraris yang terpadu, menjamin keadilan sosial, kemudahan layanan sipil warga secara inklusif, transparan, mandiri dan modern di Kabupaten OKU Timur."
+                            </p>
+                        </div>
+                        <div class="bg-white text-txt-dark p-6 md:p-8 rounded-3xl shadow-3xs border border-gov-green/5 space-y-3">
+                            <span class="font-mono text-xs text-gov-green font-bold tracking-widest uppercase text-gov-green/75">Langkah Kerja</span>
+                            <h3 class="font-serif text-lg font-black text-gov-green">Misi</h3>
+                            <ul class="text-xs text-txt-dark/80 list-disc list-inside space-y-1.5 font-sans">
+                                <li>Meningkatkan kualitas irigasi & teknologi lumbung pangan petani.</li>
+                                <li>Menguatkan kemandirian permodalan BUMDes lewat kriya bertenaga digital.</li>
+                                <li>Mengedepankan keterbukaan tata pengelolaan anggaran dana desa.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Structural Team section -->
+                    <div class="bg-white rounded-3xl p-6 md:p-8 border border-gov-green/5 shadow-2xs space-y-6">
+                        <div class="flex justify-between items-center flex-wrap gap-3 pb-3 border-b border-gray-100">
+                            <div>
+                                <span class="text-xs font-mono text-gov-green tracking-wide uppercase font-bold">Pemerintahan Desa</span>
+                                <h3 class="font-serif text-xl font-bold text-gov-green">Perangkat Aparatur</h3>
+                            </div>
+                            <div class="flex flex-wrap gap-1">
+                                <template x-for="cat in ['Semua', 'Kepala Desa', 'Sekretariat', 'Teknis', 'Dusun']">
+                                    <button @click="teamCategory = cat" class="px-2.5 py-1 text-[11px] font-sans font-semibold rounded-md border" :class="teamCategory === cat ? 'bg-gov-green text-white border-gov-green' : 'bg-white text-txt-dark border-gray-200'" x-text="cat"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <template x-for="officer in filteredOfficials" :key="officer.id">
+                                <div class="bg-bg-alt/50 p-4 rounded-2xl border border-gray-100 text-center flex flex-col justify-between items-center space-y-3 hover:border-gov-green/10 transition-colors">
+                                    <div class="w-18 h-18 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-gov-green/45 shadow-sm"><img :src="officer.photo" :alt="officer.name" class="w-full h-full object-cover"></div>
+                                    <div>
+                                        <span class="block text-[10px] font-mono font-bold text-gov-green/70 leading-normal" x-text="officer.role"></span>
+                                        <span class="block font-serif text-[11px] font-black text-txt-dark pt-1 leading-tight" x-text="officer.name"></span>
+                                    </div>
+                                    <button @click="selectedOfficial = officer" class="py-1 px-3 bg-white hover:bg-gov-green hover:text-white transition-colors text-[9px] font-bold border border-gov-green/15 text-gov-green shadow-3xs rounded-md">Lihat Profil</button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Agenda & Batas Wilayah -->
+                <div class="lg:col-span-4 space-y-8">
+                    <!-- Events agenda -->
+                    <div class="bg-white rounded-3xl p-6 border border-gov-green/5 shadow-2xs space-y-4">
+                        <h3 class="font-serif text-lg font-bold text-gov-green">Agenda Kegiatan</h3>
+                        <div class="space-y-3.5 max-h-[300px] overflow-y-auto custom-scrollbar pr-1">
+                            <template x-for="(ev, index) in EVENTS_DATA" :key="index">
+                                <div class="flex gap-3 border-l-2 border-gov-green/20 pl-3 py-0.5">
+                                    <div class="flex flex-col text-center shrink-0 w-8">
+                                        <span class="text-amber-500 font-mono text-xs font-bold uppercase" x-text="ev.month"></span>
+                                        <span class="text-sm font-serif font-black text-txt-dark" x-text="ev.day"></span>
+                                    </div>
+                                    <div>
+                                        <span class="block font-serif text-[11px] font-extrabold text-gov-green leading-snug" x-text="ev.title"></span>
+                                        <span class="block text-[9px] text-txt-dark/50 pt-0.5" x-text="ev.location + ' • ' + ev.time"></span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Gallery pictures -->
+                    <div class="bg-white rounded-3xl p-6 border border-gov-green/5 shadow-2xs space-y-4">
+                        <div class="flex justify-between items-center">
+                            <h3 class="font-serif text-lg font-bold text-gov-green">Kilas Galeri</h3>
+                            <button @click="galleryCategory = 'Semua'" class="text-[10px] text-gov-green/70 font-bold hover:underline">Semua</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <template x-for="pic in GALLERY_DATA.slice(0,4)">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-slate-100 group"><img :src="pic.imageUrl" :alt="pic.title" class="w-full h-full object-cover transition-transform group-hover:scale-105"><div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 text-center pointer-events-none"><span class="text-[9px] text-white font-mono uppercase" x-text="pic.category"></span></div></div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Batas Map -->
+                    <div class="bg-white rounded-3xl p-4 border border-gov-green/5 shadow-2xs space-y-3">
+                        <h3 class="font-serif text-sm font-bold text-gov-green px-1">Lokasi Sidomulyo</h3>
+                        <div class="rounded-xl overflow-hidden aspect-video relative border border-gray-100"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15919.2621034!2d104.6234!3d-4.1123!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e3be75a74ef6fdf%3A0x4039d2cf1d4e740!2sBelitang%2C%20Muda%20Sentosa%2C%20Kec.%20Belitang%2C%20Kabupaten%20Ogan%20Komering%20Ulu%20Timun%2C%20Sumatera%20Selatan!5e0!3m2!1sen!2sid!4v1718712345678!5m2!1sen!2sid" width="100%" height="100%" class="border-0 absolute inset-0" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. LAPAK TAB -->
+        <div x-show="activeTab === 'lapak'" class="bg-bg-alt/30 py-12 text-left">
+            <div class="max-w-[1440px] mx-auto px-4 md:px-8 space-y-8">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-txt-dark/50 font-mono mb-2">
+                        <span>Beranda</span> <span>&gt;</span> <span class="text-amber-500 font-semibold">Lapak Kampung</span>
+                    </div>
+                    <h1 class="text-3xl md:text-5xl font-serif font-black text-gov-green">Lapak Kampung Sidomulyo</h1>
+                    <p class="text-xs md:text-sm text-txt-dark/65 max-w-xl font-light">E-Commerce rintisan UMKM dan lumbung tani desa Sidomulyo. Hasil karya berkualitas dapat dibeli langsung melalui narahubung WhatsApp petani/perajin lokal.</p>
+                </div>
+
+                <!-- Filters & Search -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                    <div class="md:col-span-8 flex flex-wrap gap-2">
+                        <template x-for="cat in ['Semua', 'Kain Tradisional', 'Pertanian', 'Kerajinan', 'Konsumsi']">
+                            <button @click="marketCategory = cat" class="px-4 py-2 rounded-full font-serif font-bold text-xs border transition-all" :class="marketCategory === cat ? 'bg-gov-green text-ivory border-gov-green' : 'bg-white text-gov-green border-gov-green/20 hover:bg-gov-green-light'" x-text="cat"></button>
+                        </template>
+                    </div>
+                    <div class="md:col-span-4 relative">
+                        <input type="text" x-model="marketSearch" placeholder="Cari nama produk..." class="w-full pl-10 pr-4 py-2 border border-gov-green/10 rounded-xl bg-white text-xs focus:outline-none focus:ring-2 focus:ring-gov-green">
+                        <i data-lucide="search" class="w-4 h-4 text-txt-dark/40 absolute left-3 top-[11px]"></i>
+                    </div>
+                </div>
+
+                <!-- Grid map items -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <template x-for="prod in filteredProducts" :key="prod.id">
+                        <div class="bg-white rounded-2xl overflow-hidden border border-gov-green/5 shadow-2xs hover:shadow-md transition-shadow group flex flex-col justify-between">
+                            <div>
+                                <div class="relative aspect-square w-full overflow-hidden bg-slate-50">
+                                    <img :src="prod.imageUrl" :alt="prod.name" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" referrerPolicy="no-referrer">
+                                </div>
+                                <div class="p-5 space-y-3">
+                                    <div class="flex justify-between items-center">
+                                        <span class="bg-amber-100 text-amber-800 font-mono text-[10px] px-2.5 py-1 rounded-sm uppercase tracking-wide" x-text="prod.category"></span>
+                                        <div class="flex items-center gap-1 text-[11px] font-semibold text-amber-500">
+                                            <i data-lucide="star" class="w-3" style="fill: #F59E0B; stroke: #F59E0B"></i>
+                                            <span x-text="prod.rating"></span>
+                                        </div>
+                                    </div>
+                                    <h3 class="font-serif font-black text-sm text-txt-dark group-hover:text-gov-green transition-colors leading-snug line-clamp-2 cursor-pointer" @click="selectedProduct = prod" x-text="prod.name"></h3>
+                                    <div class="flex items-center gap-2 pt-1">
+                                        <span class="text-gov-green font-mono font-bold text-base" x-text="prod.price"></span>
+                                        <template x-if="prod.originalPrice">
+                                            <span class="text-xs text-txt-dark/40 font-mono line-through" x-text="prod.originalPrice"></span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="px-5 pb-5 pt-2 border-t border-gray-50 flex flex-col gap-2">
+                                <div class="flex items-center gap-1 text-[11px] text-txt-dark/65 truncate">
+                                    <i data-lucide="building" class="w-3.5 h-3.5 text-gov-green/60"></i>
+                                    <span x-text="prod.seller"></span>
+                                </div>
+                                <button @click="selectedProduct = prod" class="w-full mt-2 py-2.5 bg-gov-green hover:bg-gov-green-hover text-white text-xs font-semibold rounded-lg text-center font-serif flex items-center justify-center gap-2"><i data-lucide="shopping-bag" class="w-4 h-4 text-amber-300"></i><span>Beli & Detil</span></button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="bg-gov-green-hover border-t border-white/5 py-16 text-left text-ivory/80">
+        <div class="max-w-[1440px] mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-12 gap-10">
+            <div class="md:col-span-5 space-y-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-ivory text-gov-green flex items-center justify-center font-bold text-base border-2 border-emerald-400">SM</div>
+                    <span class="font-serif text-lg font-bold text-ivory">Desa Sidomulyo</span>
+                </div>
+                <p class="text-xs font-light leading-relaxed max-w-sm">Mewujudkan Desa Pelopor Mandiri berbasis peningkatan hasil panen padi, kriya batik tulis, dan transparansi pelayanan kependudukan kelurahan OKU Timur.</p>
+                <div class="space-y-1.5 text-xs">
+                    <p class="font-mono text-white text-[11px]">Narahubung Pelayanan Publik:</p>
+                    <p class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-400"></i><span>pemdes.sidomulyo@okutidur.desa.id</span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="phone" class="w-3.5 h-3.5 text-emerald-400"></i><span>(0735) 4567-8902 (08.00 - 15.00 WIB)</span></p>
+                </div>
+            </div>
+            <div class="md:col-span-4 space-y-4">
+                <h4 class="font-serif font-semibold text-ivory text-sm tracking-wide">Peta Navigasi Cepat</h4>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <button @click="activeTab='beranda'; window.scrollTo({top:0})" class="hover:text-amber-300 text-left">Beranda Portal</button>
+                    <button @click="activeTab='berita'; window.scrollTo({top:0})" class="hover:text-amber-300 text-left">Berita Desa</button>
+                    <button @click="activeTab='monografi'; window.scrollTo({top:0})" class="hover:text-amber-300 text-left">Peta Monografi</button>
+                    <button @click="activeTab='tentang'; window.scrollTo({top:0})" class="hover:text-amber-300 text-left">Sejarah & Aparat</button>
+                    <button @click="activeTab='lapak'; window.scrollTo({top:0})" class="hover:text-amber-300 text-left">Lapak Kampung</button>
+                </div>
+            </div>
+            <div class="md:col-span-3 space-y-4">
+                <h4 class="font-serif font-semibold text-ivory text-sm tracking-wide">Batas Hukum Administrasi</h4>
+                <div class="space-y-1.5 font-mono text-[11px]">
+                    <p>Utara: <span class="text-white font-sans font-bold">Desa Pujorahayu</span></p>
+                    <p>Selatan: <span class="text-white font-sans font-bold">Desa Harjowinangun</span></p>
+                    <p>Barat: <span class="text-white font-sans font-bold">Desa Sidodadi</span></p>
+                    <p>Timur: <span class="text-white font-sans font-bold">Desa Sido Gede</span></p>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-[1440px] mx-auto px-4 md:px-8 border-t border-white/5 pt-8 mt-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ivory/50 font-mono">
+            <span>&copy; 2026 Pemerintah Desa Sidomulyo. Hak Cipta Dilindungi Undang-Undang.</span>
+            <span>OKU Timur • Sumatera Selatan</span>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE POPUP MODALS -->
+    
+    <!-- 1. NEWS READ DETAIL MODAL -->
+    <div x-show="selectedNews" class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" x-transition>
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" @click="selectedNews = null"></div>
+        <div class="relative w-full max-w-2xl bg-white rounded-3xl p-6 md:p-8 shadow-2xl z-10 text-left max-h-[85vh] overflow-y-auto custom-scrollbar">
+            <button @click="selectedNews = null" class="absolute top-5 right-5 p-1.5 rounded-full hover:bg-slate-100 text-txt-dark/50" title="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <span class="bg-gov-green-light text-gov-green font-mono font-semibold text-[10px] px-3 py-1.5 rounded-sm uppercase tracking-wider" x-text="selectedNews?.category"></span>
+            <h2 class="font-serif text-2xl font-black text-gov-green mt-3 mb-2" x-text="selectedNews?.title"></h2>
+            <div class="flex items-center gap-4 text-xs font-mono text-txt-dark/45 pb-4 border-b border-gray-100">
+                <span x-text="selectedNews?.date"></span> <span>•</span> <span x-text="selectedNews?.author"></span>
+            </div>
+            <div class="aspect-video w-full rounded-2xl overflow-hidden my-5 bg-slate-50"><img :src="selectedNews?.imageUrl" :alt="selectedNews?.title" class="w-full h-full object-cover"></div>
+            <p class="text-xs sm:text-sm text-txt-dark/80 font-sans leading-relaxed whitespace-pre-wrap" x-text="selectedNews?.fullContent"></p>
+            <div class="pt-6 mt-6 border-t border-gray-100 flex justify-end">
+                <button @click="selectedNews = null" class="px-5 py-2.5 bg-gov-green text-white font-serif font-bold rounded-lg text-xs">Selesai Membaca</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. PRODUCT LAPAK DETAIL MODAL -->
+    <div x-show="selectedProduct" class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" x-transition>
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" @click="selectedProduct = null"></div>
+        <div class="relative w-full max-w-xl bg-white rounded-3xl p-6 md:p-8 shadow-2xl z-10 text-left max-h-[85vh] overflow-y-auto custom-scrollbar">
+            <button @click="selectedProduct = null" class="absolute top-5 right-5 p-1.5 rounded-full hover:bg-slate-100 text-txt-dark/50" title="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+                <div class="aspect-square w-full rounded-2xl overflow-hidden bg-slate-50 border"><img :src="selectedProduct?.imageUrl" :alt="selectedProduct?.name" class="w-full h-full object-cover"></div>
+                <div class="space-y-3">
+                    <span class="bg-amber-100 text-amber-800 font-mono text-[10px] px-2.5 py-1 rounded-sm uppercase tracking-wide inline-block" x-text="selectedProduct?.category"></span>
+                    <h2 class="font-serif text-lg font-black text-gov-green leading-snug" x-text="selectedProduct?.name"></h2>
+                    <div class="flex items-center gap-2 pt-1">
+                        <span class="text-gov-green font-mono font-bold text-lg" x-text="selectedProduct?.price"></span>
+                        <template x-if="selectedProduct?.originalPrice">
+                            <span class="text-xs text-txt-dark/40 font-mono line-through" x-text="selectedProduct?.originalPrice"></span>
+                        </template>
+                    </div>
+                    <div class="flex items-center gap-1 text-[11px] text-amber-500 font-semibold"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-500"></i><span x-text="selectedProduct?.rating + ' (Rating Kelayakan)'"></span></div>
+                </div>
+            </div>
+            <div class="mt-6 space-y-4 border-t border-gray-100 pt-5">
+                <h4 class="font-serif font-bold text-xs text-gov-green">Ulasan Ringkas Produk:</h4>
+                <p class="text-xs text-txt-dark/75 leading-relaxed font-sans" x-text="selectedProduct?.description"></p>
+                <div class="bg-bg-alt/75 rounded-2xl p-4 space-y-1 text-xs">
+                    <p class="font-mono text-[10px] text-txt-dark/50">Narahubung Gapoktan/UMKM:</p>
+                    <p class="font-bold text-txt-dark" x-text="selectedProduct?.seller"></p>
+                    <p class="text-txt-dark/65">WhatsApp: +<span x-text="selectedProduct?.contactNumber"></span></p>
+                </div>
+                <a :href="'https://wa.me/' + selectedProduct?.contactNumber + '?text=Halo%20' + selectedProduct?.seller + ',%20saya%20tertarik%20dengan%20produk%20' + selectedProduct?.name + '%20di%20portal%20Desa%20Sidomulyo.'" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-serif font-bold text-xs rounded-xl shadow text-center flex items-center justify-center gap-2"><i data-lucide="phone" class="w-4 h-4 fill-white shrink-0"></i><span>Hubungi via WhatsApp</span></a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. OFFICIAL aparatur DETAIL MODAL -->
+    <div x-show="selectedOfficial" class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" x-transition>
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" @click="selectedOfficial = null"></div>
+        <div class="relative w-full max-w-md bg-white rounded-3xl p-6 md:p-8 shadow-2xl z-10 text-left">
+            <button @click="selectedOfficial = null" class="absolute top-5 right-5 p-1.5 rounded-full hover:bg-slate-100 text-txt-dark/50" title="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="flex flex-col items-center text-center space-y-4">
+                <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-gov-green shadow-md"><img :src="selectedOfficial?.photo" :alt="selectedOfficial?.name" class="w-full h-full object-cover"></div>
+                <div>
+                    <span class="text-xs font-mono font-bold text-gov-green/80 uppercase" x-text="selectedOfficial?.role"></span>
+                    <h3 class="font-serif text-lg font-black text-txt-dark pt-1 leading-snug" x-text="selectedOfficial?.name"></h3>
+                    <span class="text-[10px] font-mono text-txt-dark/50" x-text="'Masa Kerja: ' + selectedOfficial?.tenure"></span>
+                </div>
+            </div>
+            <div class="mt-6 border-t border-gray-100 pt-5 space-y-3.5">
+                <div class="space-y-1">
+                    <span class="block text-[10px] font-mono font-bold text-gov-green/65 uppercase">Biografi Singkat:</span>
+                    <p class="text-xs text-txt-dark/75 leading-relaxed font-sans" x-text="selectedOfficial?.bio"></p>
+                </div>
+                <div class="space-y-1 font-mono text-[10px]">
+                    <p class="flex items-center gap-2"><i data-lucide="phone" class="w-3.5 h-3.5 text-gov-green/70"></i><span class="font-sans" x-text="selectedOfficial?.phone"></span></p>
+                    <p class="flex items-center gap-2"><i data-lucide="mail" class="w-3.5 h-3.5 text-gov-green/70"></i><span class="font-sans" x-text="selectedOfficial?.email"></span></p>
+                </div>
+                <button @click="selectedOfficial = null" class="w-full py-2 bg-gov-green text-white text-xs font-serif font-bold rounded-lg shadow mt-3">Selesai & Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. BANNER/SLIDE DETAIL READ MODAL -->
+    <div x-show="selectedBanner" class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" x-transition>
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" @click="selectedBanner = null"></div>
+        <div class="relative w-full max-w-2xl bg-white rounded-3xl p-6 md:p-8 shadow-2xl z-10 text-left max-h-[85vh] overflow-y-auto custom-scrollbar">
+            <button @click="selectedBanner = null" class="absolute top-5 right-5 p-1.5 rounded-full hover:bg-slate-100 text-txt-dark/50" title="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <span class="bg-amber-400 text-gov-green font-mono font-bold text-[10px] px-3 py-1 rounded-sm uppercase tracking-wider" x-text="selectedBanner?.category"></span>
+            <h2 class="font-serif text-2xl font-black text-gov-green mt-3 mb-2" x-text="selectedBanner?.title"></h2>
+            <div class="flex items-center gap-4 text-xs font-mono text-txt-dark/45 pb-4 border-b border-gray-100">
+                <span x-text="selectedBanner?.date"></span> <span>•</span> <span x-text="selectedBanner?.author"></span>
+            </div>
+            <div class="aspect-video w-full rounded-2xl overflow-hidden my-5 bg-slate-50"><img :src="selectedBanner?.imageUrl" :alt="selectedBanner?.title" class="w-full h-full object-cover"></div>
+            <p class="text-xs sm:text-sm text-txt-dark/80 font-sans leading-relaxed whitespace-pre-wrap" x-text="selectedBanner?.fullContent"></p>
+            <div class="pt-6 mt-6 border-t border-gray-100 flex justify-end">
+                <button @click="selectedBanner = null" class="px-5 py-2.5 bg-gov-green text-white font-serif font-bold rounded-lg text-xs">Selesai Membaca</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. STAT INDICATOR DETAIL MODAL -->
+    <div x-show="selectedStat" class="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in" x-transition>
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-xs" @click="selectedStat = null"></div>
+        <div class="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl z-10 text-left border border-gov-green/10">
+            <button @click="selectedStat = null" class="absolute top-4 right-4 p-1.5 rounded-full hover:bg-slate-100 text-txt-dark/50" title="Tutup"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <div class="flex items-center gap-3 mb-4 p-5 pb-0">
+                <div class="p-3 bg-gov-green rounded-xl text-white">
+                    <template x-if="selectedStat?.icon === 'Users'"><i data-lucide="users" class="w-5 h-5"></i></template>
+                    <template x-if="selectedStat?.icon === 'Home'"><i data-lucide="home" class="w-5 h-5"></i></template>
+                    <template x-if="selectedStat?.icon === 'MapPin'"><i data-lucide="map-pin" class="w-5 h-5"></i></template>
+                    <template x-if="selectedStat?.icon === 'Sprout'"><i data-lucide="sprout" class="w-5 h-5"></i></template>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-gov-green tracking-wider uppercase font-mono">Monografi Desa</span>
+                    <h4 class="text-lg font-serif font-bold text-txt-dark" x-text="selectedStat?.label"></h4>
+                </div>
+            </div>
+            <div class="px-5 pb-5 space-y-4">
+                <div class="bg-gov-green-light rounded-xl p-4 text-center">
+                    <span class="text-3xl font-serif font-bold text-gov-green pr-1.5" x-text="selectedStat?.value"></span>
+                    <span class="text-xs font-semibold text-txt-dark/70" x-text="selectedStat?.unit"></span>
+                </div>
+                <p class="text-txt-dark/80 text-xs sm:text-sm leading-relaxed font-sans" x-text="selectedStat?.description"></p>
+                <button @click="selectedStat = null" class="w-full py-2 bg-gov-green hover:bg-gov-green-hover text-white text-xs font-serif font-bold rounded-lg shadow">Selesai & Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MASTER DATA & ACTIVE SCRIPT BLOCK -->
+    <script>
+        // Data arrays defined concisely to keep page lightweight
+        const BANNER_ITEMS_DATA = [
+            {
+                id: "banner-1",
+                category: "Budaya",
+                title: "Festival Budaya Sidomulyo 2026",
+                description: "Perayaan HUT Desa ke-88 diisi dengan pameran seni budaya, perlombaan tradisional, dan pentas seni yang melibatkan seluruh lapisan masyarakat desa.",
+                date: "5 Mei 2026",
+                imageUrl: "https://images.unsplash.com/photo-1610123598147-f632aa18b275?auto=format&fit=crop&q=80&w=1600",
+                author: "Sekretariat Desa",
+                fullContent: "Festival Budaya Sidomulyo merupakan agenda tahunan terbesar yang diselenggarakan oleh Pemerintah Desa Sidomulyo untuk memperingati hari jadi desa yang ke-88. Pada tahun 2026 ini, tema yang diambil adalah 'Merajut Harmoni, Melestarikan Warisan Pertiwi'. \n\nKegiatan ini berlangsung selama 3 hari berturut-turut, menyajikan berbagai atraksi kebudayaan seperti kirab tumpeng hasil bumi dari tiap rukun tetangga (RT), pertunjukan seni tradisional daerah, pameran kerajinan tangan lokal, hingga pagelaran wayang kulit semalam suntuk oleh dalang kondang setempat.\n\nKepala Desa Sidomulyo, Ahmad Fauzi, S.Sos menegaskan bahwa selain sebagai sarana hiburan rakyat, festival ini juga bertujuan untuk memperkokoh rasa persatuan antarwarga serta memperkenalkan potensi pariwisata kebudayaan desa kepada khalayak luar secara lebih profesional."
+            },
+            {
+                id: "banner-2",
+                category: "Pertanian",
+                title: "Peresmian Lumbung Pangan Mandiri",
+                description: "Mendukung ketahanan pangan daerah melalui optimalisasi lumbung desa modern dan pengelolaan irigasi sawah berbasis teknologi ramah lingkungan.",
+                date: "12 Juni 2026",
+                imageUrl: "https://images.unsplash.com/photo-1552596880-cd73baab9065?auto=format&fit=crop&q=80&w=1600",
+                author: "Kelompok Tani 'Subur Makmur'",
+                fullContent: "Sebagai salah satu desa agraris utama di Kecamatan Belitang, Desa Sidomulyo meresmikan fasilitas Lumbung Pangan Mandiri yang baru. Proyek yang didanai melalui Alokasi Dana Desa (ADD) ini bertujuan meningkatkan nilai tawar hasil panen padi lokal.\n\nDengan sistem pengering gabah terpadu dan gudang penyimpanan berventilasi khusus, padi hasil panen dapat disimpan dengan kadar air yang terjaga hingga 6 bulan tanpa merusak kualitas beras. Ini membantu petani menghindari kerugian akibat harga anjlok pada musim panen raya.\n\nSelain itu, sistem irigasi digital juga mulai diujicobakan untuk mengalirkan air secara presisi pada 312 hektar lahan sawah di wilayah selatan desa."
+            },
+            {
+                id: "banner-3",
+                category: "Ekonomi",
+                title: "Inovasi Canting Digital & Pasar UMKM Sidomulyo",
+                description: "Pemberdayaan industri kreatif perajin batik tulis dengan memanfaatkan platform pemasaran online (Lapak Kampung) guna menembus pasar nasional.",
+                date: "4 Juni 2026",
+                imageUrl: "https://images.unsplash.com/photo-1584905066893-7d5c142ba4e1?auto=format&fit=crop&q=80&w=1600",
+                author: "Tim Penggerak PKK",
+                fullContent: "Kerajinan batik tulis bermotif kriya nusantara merupakan warisan tak berwujud yang terus dijaga oleh ibu-ibu di Desa Sidomulyo. Menghadapi era digitalisasi, pemerintah desa menginisiasi program pelatihan pemanfaatan canting elektrik serta pemasaran digital.\n\nMelalui pelatihan ini, efisiensi waktu pembuatan kain batik tulis dapat ditingkatkan hingga 30% tanpa mengurangi nilai estetika dan ketelitian goresan malam. Hasil karya para pengrajin kini dipajang secara apik di galeri fisik desa dan dipromosikan melalui katalog interaktif 'Lapak Kampung' di website resmi.\n\nLangkah ini terbukti meningkatkan pendapatan kelompok pengrajin hingga dua kali lipat pada kuartal pertama tahun ini."
+            }
+        ];
+
+        const STAT_ITEMS_DATA = [
+            { label: "Total Penduduk", value: "2.847", unit: "Jiwa", icon: "Users", description: "Jumlah penduduk tercatat aktif dalam sistem administrasi Sidomulyo, terdiri dari 1.423 laki-laki dan 1.424 perempuan." },
+            { label: "Kepala Keluarga", value: "763", unit: "KK", icon: "Home", description: "Jumlah kartu keluarga terdaftar yang mendiami berbagai lingkungan dusun di desa kami." },
+            { label: "Luas Wilayah", value: "4,28", unit: "km²", icon: "MapPin", description: "Batas tata ruang yang sah yang terbagi atas hunian pemukiman, lumbung sawah, dan fasilitas kelurahan." },
+            { label: "Lahan Pertanian", value: "312", unit: "Hektar", icon: "Sprout", description: "Sawah produktif subur beririgasi teknis yang dikelola oleh 5 gabungan kelompok tani utama." }
+        ];
+
+        const NEWS_ITEMS_DATA = [
+            {
+                id: "news-1",
+                category: "Pertanian",
+                title: "Panen Raya Padi Unggul 2026: Produktivitas Meningkat 18%",
+                description: "Desa Sidomulyo berhasil mencapai target produksi padi unggul sebesar 4,2 ton per hektar pada musim tanam 2026, membuktikan keandalan sistem ketahanan lumbung pangan.",
+                date: "10 Juni 2026",
+                imageUrl: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&q=80&w=800",
+                author: "Bapak Suradi (Kelompok Tani 'Subur Makmur')",
+                fullContent: "Desa Sidomulyo berhasil mencapai target produksi padi unggul sebesar 4,2 ton per hektar pada musim tanam 2026. Keberhasilan ini melampaui rekor panen tahun-tahun sebelumnya yang rata-rata berkisar di angka 3,5 ton per hektar.\n\nPemerintah Desa Sidomulyo menginisiasi penanaman padi unggul secara optimal pada sela-sela lahan non-irigasi teknis guna mengantisipasi keterbatasan suplai air. Dengan pendampingan intensif dari Penyuluh Pertanian Lapangan (PPL) dan bantuan pupuk organik hayati dari program lumbung tani, hasil dekomposisi tanah terbukti meningkat pesat.\n\nKepala Desa Bapak Ahmad Fauzi, S.Sos menyatakan apresiasi yang tinggi kepada seluruh anggota Gabungan Kelompok Tani (Gapoktan) atas kerja keras dan kedisiplinan dalam menerapkan kalender tanam modern. Ke depan, desa berencana memperluas area penanaman padi unggul hingga ke petak sawah tadah hujan di perbatasan timur desa agar kesejahteraan lumbung pangan tetap stabil."
+            },
+            {
+                id: "news-2",
+                category: "Pemerintahan",
+                title: "Musrenbang Desa 2026: Warga Usulkan 47 Program Pembangunan",
+                description: "Musyawarah Rencana Pembangunan Desa (Musrenbang) tahun 2026 berlangsung penuh antusias. Sebanyak 47 usulan program pembangunan resmi dihimpun untuk prioritas APBDes.",
+                date: "8 Juni 2026",
+                imageUrl: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&q=80&w=800",
+                author: "Ibu Hartati Retnowati (Sekretaris Desa)",
+                fullContent: "Musyawarah Rencana Pembangunan Desa (Musrenbang) Desa Sidomulyo resmi diselenggarakan bertempat di Aula Pertemuan Balai Desa. Acara strategis ini dihadiri oleh jajaran perangkat desa, Badan Permusyawaratan Desa (BPD), perwakilan PKK, Karang Taruna, tokoh agama, hingga tokoh masyarakat.\n\nDalam sidang pleno pimpinan, terkumpul aspirasi sebanyak 47 program usulan pembangunan. Usulan ini dominan berfokus pada tiga pilar utama: peningkatan drainase pembuangan air pemukiman, penguatan permodalan badan usaha milik desa (BUMDes), serta pengadaan inkubasi digital guna meningkatkan kemandirian pemasaran kriya kedaerahan.\n\nSelanjutnya, tim perumus dari unsur keterwakilan kelompok akan mengelompokkan usulan berdasarkan asas kebutuhan mendesak dan ketersediaan anggaran APBDes 2026/2027. Transparansi hasil pemetaan program ini dapat dipantau langsung warga melalui portal digital."
+            },
+            {
+                id: "news-3",
+                category: "UMKM",
+                title: "Pelatihan Kriya Tradisional: 32 Ibu PKK Raih Sertifikasi",
+                description: "Program pelatihan anyaman dan kerajinan tangan yang menggelar selama dua minggu sukses menghasilkan 32 pengrajin mumpuni bersertifikat dari anggota Tim Penggerak PKK.",
+                date: "4 Juni 2026",
+                imageUrl: "https://images.unsplash.com/photo-1590073844006-33379778ae09?auto=format&fit=crop&q=80&w=800",
+                author: "Siti Aminah (Kaur Umum)",
+                fullContent: "Upaya menguatkan perekonomian rumah tangga, Tim Penggerak Pemberdayaan Kesejahteraan Keluarga (TP-PKK) Desa Sidomulyo menyelenggarakan pameran akhir program Pelatihan Kriya Kerajinan Tradisional Berwarna Alami.\n\nPelatihan intensif yang dibuka secara formal oleh dinas perindustrian ini diikuti oleh 32 orang perwakilan dasawisma. Selama kurun waktu 14 hari, seluruh peserta mempelajari teknik pewarnaan ramah lingkungan menggunakan ekstrak serat alam lokal desa untuk menjaga kualitas kriya serta melestarikan keasrian alam.\n\nSeluruh peserta kini resmi memperoleh sertifikat kelayakan usaha kreatif dari asosiasi terintegrasi. Produk hasil latihan juga mulai dipasarkan pada etalase Lapak Kampung demi menembus pasar luar daerah."
+            },
+            {
+                id: "news-4",
+                category: "Infrastruktur",
+                title: "Pembangunan Drainase Irigasi Sawah Selatan Sepanjang 1.200 Meter",
+                description: "Mengantisipasi curah hujan tinggi, Dinas Pekerjaan Umum berkolaborasi melakukan normalisasi saluran irigasi guna mengairi lahan produktif serta mencegah luapan air sawah.",
+                date: "1 Juni 2026",
+                imageUrl: "https://images.unsplash.com/photo-1501973900375-e1d1301ccd16?auto=format&fit=crop&q=80&w=800",
+                author: "Bapak Slamet Riyadi (Sekretaris Desa)",
+                fullContent: "Guna menjamin ketersediaan pasokan air bagi ratusan hektar sawah serta mencegah bahaya erosi tanggul pemukiman, Pemerintah Desa Sidomulyo memulai proyek konstruksi drainase cor beton sepanjang 1.200 meter di wilayah Sawah Selatan.\n\nProyek yang bersumber dari Dana Desa ini melibatkan skema padat karya tunai (PKT) yang menyerap tenaga kerja lokal sebanyak 45 warga. Peningkatan fisik saluran ini dirancang untuk dapat mengalirkan suplai air secara merata hingga ke bagian ujung persawahan tadah hujan.\n\nJajaran pamong desa mengimbau para petani untuk turut menjaga kebersihan drainase baru ini dengan tidak membuang sisa tangkai jerami atau sampah plastik bekas pupuk ke dalam aliran air."
+            },
+            {
+                id: "news-5",
+                category: "Kesehatan",
+                title: "Posyandu Balita & Lansia: Tanggap Cegah Stunting",
+                description: "Pemeriksaan berkala tumbuh kembang balita dan pemberian gizi tambahan yang didatangkan gratis oleh tim penggerak PKK desa sukses melayani ratusan warga.",
+                date: "28 Mei 2026",
+                imageUrl: "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=800",
+                author: "Bidan Desa",
+                fullContent: "Kesehatan ibu hamil dan anak merupakan agenda prioritas utama desa yang terus digerakkan secara berkala. Berlokasi di Posko Sehat Desa, kader kesehatan desa bersama bidan pembina menyelenggarakan Posyandu Balita Intervensi Gizi dan Posyandu Lansia Aktif.\n\nSelain dilakukan penimbangan berat badan, pencatatan tinggi badan, dan imunisasi berkala, dalam kegiatan kali ini dibagikan pula Pemberian Makanan Tambahan (PMT) berupa olahan sumber protein hewani tinggi dari telur, susu, dan bubur beras kacang hijau organik hasil panen kelompok laskar pangan lokal.\n\nBagi warga lanjut usia, bidan dusun menyediakan fasilitas pemeriksaan tekanan darah, cek kadar gula darah acak, serta penyuluhan latihan fisik ringan guna menjaga kebugaran di masa tua."
+            },
+            {
+                id: "news-6",
+                category: "Lingkungan",
+                title: "Gerakan Penghijauan Lingkungan: Tanam 2.000 Pohon Trembesi",
+                description: "Warga karang taruna bahu-membahu menanam ribuan bibit trembesi serta tanaman buah produktif di area pemukiman dan bantaran irigasi.",
+                date: "22 Mei 2026",
+                imageUrl: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=800",
+                author: "Karang Taruna Desa",
+                fullContent: "Menjaga kelestarian lingkungan dan mencegah erosi di sepanjang aliran drainase utama dan irigasi yang melintasi kawasan pemukiman warga Desa Sidomulyo, Karang Taruna melaksanakan Gerakan Peduli Hijau.\n\nDalam gerakan ini, ditanam sebanyak 2.000 bibit pohon keras berakar dalam seperti Trembesi, Sengon, Mahoni, dan aneka tanaman buah produktif seperti Mangga dan Alpukat. Bibit buah ditanam di pinggiran pekarangan warga bantaran agar nantinya buahnya dapat dinikmati secara mandiri oleh warga sekitar.\n\nKegiatan ini diikuti dengan antusias oleh generasi muda desa. Sinergi ini diharapkan mampu memberi contoh bagi generasi mendatang untuk mencintai bumi dan menjaga keseimbangan alam demi keselamatan pemukiman."
+            }
+        ];
+
+        const PRODUCTS_ITEMS_DATA = [
+            {
+                id: "prod-1",
+                name: "Kain Batik Tulis Motif Khas Sidomulyo",
+                category: "Kain Tradisional",
+                price: "Rp 350.000",
+                originalPrice: "Rp 400.000",
+                imageUrl: "https://images.unsplash.com/photo-1590073844006-33379778ae09?auto=format&fit=crop&q=80&w=400",
+                seller: "Kelompok Batik Sidomulyo Lestari",
+                contactNumber: "628123456789",
+                description: "Batik tulis asli buatan tangan perajin Desa Sidomulyo menggunakan malam tradisional dan pewarna alam bermutu tinggi. Nyaman dipakai.",
+                rating: 4.9
+            },
+            {
+                id: "prod-2",
+                name: "Beras Organik Sido Subur Prima (1kg)",
+                category: "Pertanian",
+                price: "Rp 24.000",
+                imageUrl: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=400",
+                seller: "Gapoktan Mugi Lestari",
+                contactNumber: "628123456789",
+                description: "Beras premium organik pilihan tanpa pestisida kimia. Sumber beras transmigran ulet persawahan Belitang yang pulen menyehatkan.",
+                rating: 4.8
+            },
+            {
+                id: "prod-3",
+                name: "Kerajinan Tas Anyaman Bambu Premium",
+                category: "Kerajinan",
+                price: "Rp 85.000",
+                originalPrice: "Rp 95.000",
+                imageUrl: "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&q=80&w=400",
+                seller: "Seni Anyaman Bambu Lestari",
+                contactNumber: "628123456789",
+                description: "Dianyam artistik dilapisi anti jamur bermutu tinggi, kuat melingkari fungsi sehari-hari. Produk rintisan ibu PKK PKK sejahtera.",
+                rating: 4.7
+            },
+            {
+                id: "prod-4",
+                name: "Madu Hutan Liar Murni Alami (350ml)",
+                category: "Konsumsi",
+                price: "Rp 120.000",
+                imageUrl: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&q=80&w=400",
+                seller: "LPHD Rimba Sejahtera",
+                contactNumber: "628123456789",
+                description: "Madu murni yang dipanen higienis secara langsung dari sarang lebah hutan liar. Kaya enzim dan khasiat multivitamin penambah imunitas.",
+                rating: 5.0
+            }
+        ];
+
+        const OFFICIALS_DATA_ARR = [
+            { id: "p1", name: "Ahmad Fauzi, S.Sos", role: "Kepala Desa", category: "Kepala Desa", photo: "https://images.unsplash.com/photo-1542909168-82c3e7fdca5c?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0812-3456-7890", email: "ahmad.fauzi@sidomulyo.desa.id", bio: "Pamong pengayom pengarah kemajuan agraris kelurahan.", tenure: "2021 - 2027" },
+            { id: "p2", name: "Slamet Riyadi", role: "Sekretaris Desa", category: "Sekretariat", photo: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0813-4567-8901", email: "slamet.riyadi@sidomulyo.desa.id", bio: "Mengelola penataan administrasi pengeluaran kelurahan secara handal.", tenure: "PNS Kemendagri" },
+            { id: "p3", name: "Sri Wahyuni, A.Md", role: "Kaur Keuangan", category: "Sekretariat", photo: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0814-5678-9012", email: "sri.wahyuni@sidomulyo.desa.id", bio: "Bertanggung jawab atas pencatatan dan penyusunan anggaran APBDes.", tenure: "2022 - Sekarang" },
+            { id: "p4", name: "Bambang Sutrisno", role: "Kaur Perencanaan", category: "Sekretariat", photo: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0815-6789-0123", email: "bambang.s@sidomulyo.desa.id", bio: "Merancang pemetaan Rencana Pembangunan Jangka Menengah desa.", tenure: "2023 - Sekarang" },
+            { id: "p5", name: "Heru Setiawan", role: "Kasi Pemerintahan", category: "Teknis", photo: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0816-7890-1234", email: "heru.setiawan@sidomulyo.desa.id", bio: "Menangani pendataan kependudukan sipil dan pertanahan.", tenure: "2020 - Sekarang" },
+            { id: "p6", name: "Dewi Lestari, S.Pd", role: "Kasi Kesejahteraan", category: "Teknis", photo: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0817-8901-2345", email: "dewi.lestari@sidomulyo.desa.id", bio: "Pemberdayaan sosial, PKK, beasiswa anak sekolah kelurahan.", tenure: "2022 - Sekarang" },
+            { id: "p7", name: "Agus Prasetyo", role: "Kasi Pelayanan", category: "Teknis", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0818-9012-3456", email: "agus.p@sidomulyo.desa.id", bio: "Layanan administrasi mufakat dan perizinan cepat.", tenure: "2021 - Sekarang" },
+            { id: "p8", name: "Sumarno", role: "Kepala Dusun Krajan", category: "Dusun", photo: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=facearea&facepad=2&w=256&h=256&q=80", phone: "0819-0123-4567", email: "sumarno@sidomulyo.desa.id", bio: "Pelopor gotong royong kondusivitas warga Dusun Krajan.", tenure: "2019 - Sekarang" }
+        ];
+
+        const EVENTS_DATA_ARR = [
+            { month: "Jun", day: "20", title: "Musyawarah Dusun Krajan — Pembahasan RKPDes", location: "Balai Dusun", time: "08.00 WIB", desc: "Perumusan program usulan pembangunan pemukiman." },
+            { month: "Jun", day: "25", title: "Posyandu Balita Rutin Bulan Juni", location: "Posyandu Melati", time: "08.00 WIB", desc: "Pembagian gizi tambahan tumbuh kembang perwira." },
+            { month: "Jul", day: "01", title: "Penyaluran BLT Dana Desa Tahap III", location: "Kantor Desa", time: "09.00 WIB", desc: "Penyaluran dana stimulus warga berhak." },
+            { month: "Jul", day: "05", title: "Gotong Royong Kebersihan Saluran Desa", location: "Seluruh Dusun", time: "07.00 WIB", desc: "Aksi bersama mencegah sumbatan banjir sawah." }
+        ];
+
+        const GALLERY_DATA_ARR = [
+            { title: "Sawah Terasering Elok", category: "Geografis", imageUrl: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&q=80&w=800", description: "Lanskap persawahan di bawah bukit serbaguna." },
+            { title: "Kirab Tumpeng Syukuran", category: "Kegiatan Budaya", imageUrl: "https://images.unsplash.com/photo-1596742572447-91255aa0d3c5?auto=format&fit=crop&q=80&w=800", description: "Warga mensyukuri rezeki hasil bumi melimpah." },
+            { title: "Seni Canting Batik Tulis", category: "Kerajinan Kreatif", imageUrl: "https://images.unsplash.com/photo-1590073844006-33379778ae09?auto=format&fit=crop&q=80&w=800", description: "Jari lentik melukis aliran pusaran malam elok." },
+            { title: "Masa Panen Raya Beras", category: "Perekonomian", imageUrl: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&q=80&w=800", description: "Menuai gabah padi beririgasi teknis mufakat." }
+        ];
+
+        const VILLAGE_HISTORY_TEXT = "Asal-usul nama Desa Sidomulyo berasal dari perpaduan dua kata bahasa Jawa, yaitu 'Sido' yang berarti menjadi atau terlaksana, dan 'Mulyo' yang berarti mulia, sejahtera atau berkecukupan. Nama ini mencerminkan doa bersama para perintis daerah transmigrasi asli agar desa agraris ini senantiasa dianugerahi kemuliaan, kemakmuran, dan kesejahteraan sosial jasmani yang abadi bagi seluruh warganya.\n\nWilayah ini didiami oleh beragam elemen masyarakat transmigran ulet yang tekun mengolah lahan persawahan subur di kawasan Belitang, OKU Timur, Sumatera Selatan. Melalui menyuplai saluran air irigasi yang bersumber dari bendungan irigasi Belitang, persawahan di Sidomulyo menjelma menjadi lahan subur produktif yang menghasilkan panen gabah melimpah ruah sepanjang tahun.\n\nSejak berdirinya pemerintahan desa secara administratif formal, Desa Sidomulyo terus bertransformasi menjadi salah satu sentra ketahanan pangan mandiri berbasis pertanian modern dan UMKM kriya unggulan di Kabupaten OKU Timur, Sumatera Selatan.";
+
+        // Chart.js instance holder
+        let activeCharts = {};
+
+        // Helper trigger to build charts safely
+        function renderDemographics() {
+            setTimeout(() => {
+                const ctxG = document.getElementById('chartGender');
+                if (ctxG) {
+                    if (activeCharts.g) activeCharts.g.destroy();
+                    activeCharts.g = new Chart(ctxG, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Laki-laki', 'Perempuan'],
+                            datasets: [{ data: [1423, 1424], backgroundColor: ['#006A4E', '#05B874'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+                const ctxR = document.getElementById('chartReligion');
+                if (ctxR) {
+                    if (activeCharts.r) activeCharts.r.destroy();
+                    activeCharts.r = new Chart(ctxR, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Islam', 'Kristen', 'Katholik', 'Hindu'],
+                            datasets: [{ data: [2701, 97, 37, 12], backgroundColor: ['#006A4E', '#05B874', '#E5A93C', '#3C82E5'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+                const ctxA = document.getElementById('chartAge');
+                if (ctxA) {
+                    if (activeCharts.a) activeCharts.a.destroy();
+                    activeCharts.a = new Chart(ctxA, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['0-14 thn', '15-29 thn', '30-44 thn', '45-59 thn', '60+ thn'],
+                            datasets: [{ data: [612, 743, 689, 512, 291], backgroundColor: ['#00533D', '#05B874', '#E5A93C', '#3C82E5', '#E54F3C'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+            }, 50);
+        }
+
+        function renderSocioEconomics() {
+            setTimeout(() => {
+                const ctxJ = document.getElementById('chartJob');
+                if (ctxJ) {
+                    if (activeCharts.j) activeCharts.j.destroy();
+                    activeCharts.j = new Chart(ctxJ, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Petani', 'Buruh Tani', 'Wiraswasta', 'IRT', 'Buruh Swasta', 'PNS/TNI/Polri', 'Lainnya'],
+                            datasets: [{ data: [1110, 427, 370, 370, 256, 199, 115], backgroundColor: ['#006A4E', '#00B67A', '#E5A93C', '#3C82E5', '#E54F3C', '#A23CE5', '#7D9D94'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+                const ctxE = document.getElementById('chartEducation');
+                if (ctxE) {
+                    if (activeCharts.e) activeCharts.e.destroy();
+                    activeCharts.e = new Chart(ctxE, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Belum Sekolah', 'SD/MI', 'SMP/MTs', 'SMA/SMK', 'Diploma', 'S1/S2/S3'],
+                            datasets: [{ data: [683, 541, 313, 740, 199, 371], backgroundColor: ['#00B67A', '#E5A93C', '#3C82E5', '#E54F3C', '#A23CE5', '#7D9D94'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+                const ctxD = document.getElementById('chartDusun');
+                if (ctxD) {
+                    if (activeCharts.d) activeCharts.d.destroy();
+                    activeCharts.d = new Chart(ctxD, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Dusun Krajan', 'Dusun Wetan', 'Dusun Kulon', 'Dusun Tengah', 'Dusun Lor'],
+                            datasets: [{ label: 'Penduduk', data: [700, 584, 620, 530, 413], backgroundColor: ['#006A4E', '#00B67A', '#E5A93C', '#3C82E5', '#E54F3C'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+            }, 50);
+        }
+
+        function renderInfrastructure() {
+            setTimeout(() => {
+                const ctxEd = document.getElementById('chartEdFac');
+                if (ctxEd) {
+                    if (activeCharts.ed) activeCharts.ed.destroy();
+                    activeCharts.ed = new Chart(ctxEd, {
+                        type: 'pie',
+                        data: {
+                            labels: ['TK/PAUD', 'SD/MI', 'SMP/MTs'],
+                            datasets: [{ data: [3, 2, 1], backgroundColor: ['#006A4E', '#00B67A', '#E5A93C'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+                const ctxHe = document.getElementById('chartHeFac');
+                if (ctxHe) {
+                    if (activeCharts.he) activeCharts.he.destroy();
+                    activeCharts.he = new Chart(ctxHe, {
+                        type: 'pie',
+                        data: {
+                            labels: ['Posyandu', 'Polindes', 'Poskesdes'],
+                            datasets: [{ data: [5, 1, 1], backgroundColor: ['#006A4E', '#00B67A', '#E5A93C'] }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+                    });
+                }
+            }, 50);
+        }
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('appState', () => ({
+                activeTab: 'beranda',
+                isScrolled: false,
+                isMobileMenuOpen: false,
+                heroIndex: 0,
+                bannerInterval: null,
+
+                selectedNews: null,
+                selectedProduct: null,
+                selectedOfficial: null,
+                selectedBanner: null,
+                selectedStat: null,
+
+                newsSearch: '',
+                newsCategory: 'Semua',
+                marketSearch: '',
+                marketCategory: 'Semua',
+                teamCategory: 'Semua',
+                galleryCategory: 'Semua',
+                monografiTab: 'kependudukan',
+
+                navLinks: [
+                    { id: "beranda", label: "Beranda" },
+                    { id: "berita", label: "Berita Desa" },
+                    { id: "monografi", label: "Monografi" },
+                    { id: "tentang", label: "Tentang Desa" },
+                    { id: "lapak", label: "Lapak Kampung" },
+                ],
+
+                BANNER_ITEMS: BANNER_ITEMS_DATA,
+                STAT_ITEMS: STAT_ITEMS_DATA,
+                NEWS_ITEMS: NEWS_ITEMS_DATA,
+                PRODUCTS_ITEMS: PRODUCTS_ITEMS_DATA,
+                OFFICIALS_DATA: OFFICIALS_DATA_ARR,
+                EVENTS_DATA: EVENTS_DATA_ARR,
+                GALLERY_DATA: GALLERY_DATA_ARR,
+                VILLAGE_HISTORY: VILLAGE_HISTORY_TEXT,
+
+                init() {
+                    this.startSlider();
+                    window.addEventListener('scroll', () => {
+                        this.isScrolled = window.scrollY > 40;
+                    });
+
+                    // Trigger charts update dynamically when tab loads
+                    this.$watch('monografiTab', (val) => {
+                        if (val === 'kependudukan') renderDemographics();
+                        if (val === 'sosial-ekonomi') renderSocioEconomics();
+                        if (val === 'sarana-prasarana') renderInfrastructure();
+                    });
+
+                    this.$watch('activeTab', (val) => {
+                        if (val === 'monografi') {
+                            this.$nextTick(() => {
+                                if (this.monografiTab === 'kependudukan') renderDemographics();
+                                if (this.monografiTab === 'sosial-ekonomi') renderSocioEconomics();
+                                if (this.monografiTab === 'sarana-prasarana') renderInfrastructure();
+                            });
+                        }
+                    });
+                },
+
+                startSlider() {
+                    this.bannerInterval = setInterval(() => {
+                        this.heroIndex = (this.heroIndex + 1) % this.BANNER_ITEMS.length;
+                    }, 5000);
+                },
+                stopSlider() {
+                    if (this.bannerInterval) clearInterval(this.bannerInterval);
+                },
+                goToSlide(idx) {
+                    this.stopSlider();
+                    this.heroIndex = idx;
+                    this.startSlider();
+                },
+                nextSlide() {
+                    this.stopSlider();
+                    this.heroIndex = (this.heroIndex + 1) % this.BANNER_ITEMS.length;
+                    this.startSlider();
+                },
+                prevSlide() {
+                    this.stopSlider();
+                    this.heroIndex = (this.heroIndex - 1 + this.BANNER_ITEMS.length) % this.BANNER_ITEMS.length;
+                    this.startSlider();
+                },
+
+                get filteredNews() {
+                    return this.NEWS_ITEMS.filter(news => {
+                        const mCat = this.newsCategory === 'Semua' || news.category === this.newsCategory;
+                        const mSearch = news.title.toLowerCase().includes(this.newsSearch.toLowerCase()) || 
+                                        news.description.toLowerCase().includes(this.newsSearch.toLowerCase());
+                        return mCat && mSearch;
+                    });
+                },
+
+                get filteredProducts() {
+                    return this.PRODUCTS_ITEMS.filter(p => {
+                        const mCat = this.marketCategory === 'Semua' || p.category === this.marketCategory;
+                        const mSearch = p.name.toLowerCase().includes(this.marketSearch.toLowerCase());
+                        return mCat && mSearch;
+                    });
+                },
+
+                get filteredOfficials() {
+                    return this.teamCategory === 'Semua' 
+                        ? this.OFFICIALS_DATA 
+                        : this.OFFICIALS_DATA.filter(o => o.category === this.teamCategory);
+                }
+            }));
+        });
+    </script>
+</body>
+</html>
